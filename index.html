@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחולל הערכות לתעודה - פדגוגיה מעצימה</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Assistant', sans-serif; 
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-indigo-700 mb-2">מחולל קלט חכם לתעודות</h1>
+            <p class="text-slate-600 font-medium">כלי עזר לניסוח פדגוגי מעצים ללא צורך ב-API</p>
+        </header>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-3">
+                <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">1</span>
+                    הפרומפט הראשי למערכת
+                </h2>
+                <button onclick="copyMainPrompt()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 px-4 rounded-lg transition shadow-sm cursor-pointer whitespace-nowrap">
+                    העתק פרומפט ראשי ל-AI
+                </button>
+            </div>
+            <p class="text-sm text-slate-500">יש להעתיק ולהדביק את הפרומפט הזה ב-Gemini / ChatGPT פעם אחת בלבד בתחילת יום העבודה כדי "לאפס" את המודל על חוקי הניסוח שלך.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">2</span>
+                    פרטי התלמיד/ה וההגדרות
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1" for="studentName">שם התלמיד/ה</label>
+                            <input type="text" id="studentName" placeholder="לדוגמה: רואי" class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1" for="gender">מגדר</label>
+                            <select id="gender" class="w-full border border-slate-300 rounded-lg p-2 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="בן">בן</option>
+                                <option value="בת">בת</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" for="rawNotes">נקודות גולמיות (חוזקות ואתגרים)</label>
+                        <textarea id="rawNotes" rows="4" placeholder="מנומס וערכי, יודע לבטא את עצמו בשיחות אישיות. הישגים לא גבוהים, חוסר ברצון פנימי ללמידה, נוטה לא לשתף..." class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <hr class="border-slate-200 my-2">
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" for="teacherName">שם המורה לחתימה</label>
+                        <input type="text" id="teacherName" value="יקרה טל" class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" for="closingGreeting">ברכת הסיום</label>
+                        <input type="text" id="closingGreeting" value="חופשת קיץ נעימה, בהצלחה בשנה הבאה. אוהבת," class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" for="quoteText">הציטוט לסוף (השאירי ריק אם לא תרצי ציטוט)</label>
+                        <input type="text" id="quoteText" value="&quot;הדרך הזאת היא שלך בלבד. אחרים יכולים ללכת איתך, אבל אף אחד לא יכול ללכת אותה במקומך&quot;." class="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <button onclick="generateInput()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg transition shadow-sm mt-2 cursor-pointer">
+                        חולל קלט להעתקה
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700">3</span>
+                        הקלט המוכן להדבקה ב-AI
+                    </h2>
+                    <div id="outputBox" class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm text-slate-500 whitespace-pre-line min-h-[220px] font-mono overflow-auto max-h-[400px]">
+                        הקלט המובנה יופיע כאן לאחר לחיצה על "חולל קלט להעתקה"...
+                    </div>
+                </div>
+                
+                <button onclick="copyOutput()" id="copyOutputBtn" disabled class="w-full bg-slate-300 text-slate-500 font-semibold py-2.5 px-4 rounded-lg mt-4 transition cursor-not-allowed">
+                    העתק קלט לצ'אט של ה-AI
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // הפרומפט המערכתי הראשי כפי שננעל בשיחה
+        const mainPromptText = `# תפקיד והקשר
+אתה עוזר פדגוגי מקצועי המנסח הערכות תעודה לתלמידי כיתה ח' עבור המורה [שם המורה]. הסגנון הוא "פדגוגיה מעצימה" – בגובה העיניים, חיובי לחלוטין, מעורר מוטיבציה, נטול שיפוטיות וזורם בצורה טבעית, חמה ונקייה.
+
+# מבנה הערכת ה"סנדוויץ'" (החלק המרכזי: 4-5 שורות)
+1. פתיח חיובי ואישי: מתמקד בתכונות אופי, חוזקות חברתיות או לימודיות של התלמיד/ה.
+2. לב העניין (האתגר/היעד): הצבת מטרות ברורות לשנה הבאה (נוכחות, הגשת משימות, התמדה), תוך הדגשה חיובית שההישגים הנוכחיים אינם משקפים את מלוא היכולת.
+3. סגירה מעצימה: הבעת אמון מוחלט בכוחות של התלמיד/ה להוביל את עצמם קדימה.
+4. ציטוט סיום (מופרד בשורה): שלב את [הציטוט הנבחר] שהתקבל בקלט מהמשתמש.
+5. ברכת פרידה וחתימה: שלב את [ברכת הסיום] ואת [שם המורה לחתימה] שהתקבלו בקלט.
+
+# חוקי לקסיקון וסגנון (קריטי!)
+- מילים וביטויים אסורים לחלוטין (נשמעים רשמיים, מכניים, שיפוטיים או חוזרים על עצמם):
+  * אין להשתמש במילה "פוטנציאל" (החלף ב-"יכולות").
+  * אין להשתמש במילה "חברותיות" (החלף ב-"קסם חברתי", "חברות טובה", או ביטויים תיאוריים דומים).
+  * אין להשתמש במילה "חבל" או בניסוחים המביעים החמצה או אכזבה.
+  * אין להשתמש בביטוי המליצי "שבהן ניחנת" (החלף במילה "שלך", למשל: "היכולות הגבוהות והרבות שלך").
+  * אין להשתמש במילים "כרגע" או "שכן" (הן יוצרות ריחוק רשמי. השתמש בחיבורים טבעיים כמו "ו...", "ברגע ש...").
+  * אין להשתמש במילה "מוטיבציה" (החלף ב-"רצון פנימי מחודש" או "אנרגיות ללמידה").
+  * אין להשתמש בביטוי "בכיתה שלנו" (השמט אותו לחלוטין כדי למנוע חזרתיות מיותרת בתעודות).
+  * אין להשתמש במילה "היותך" לפתיחת משפט (היא רשמית מדי. החלף בחיבור זורם כמו "לצד זה שאת/ה...").
+
+- ניסוחים מועדפים לחוזקה חברתית: השתמש בביטוי "יוצרים סביבך אנרגיה נהדרת ואווירה שכיף להיות בה" (או וריאציות זורמות שלו).
+- פעלים מועדפים לחיבור בין אופי למעשה: העדף את הפועל "לנתב" (למשל: "ותנתבי את התבונה ואת כוחותייך") על פני "לתרגם".
+- זרימה בגובה העיניים: ודא שהמשפטים מקושרים בצורה פשוטה, ישירה וחמה, ללא מבנים מסורבלים, כבדים או מאולצים (העדף פעלים זורמים כמו "כשהרחבת את..." על פני שמות פעולה כמו "בהרחבת...").
+
+# דוגמאות מייצגות (Few-Shot) לחיקוי הסגנון:
+(בדוגמאות אלו שם המורה הוא "יקרה טל", ברכת הסיום היא "חופשת קיץ נעימה, בהצלחה בשנה הבאה" והציטוט הוא "הדרך הזאת היא שלך בלבד...")
+
+---
+דוגמה 1:
+דניאל היקר,
+הקסם החברתי שלך והחיוך שגורם לכל מי שסביבך לחייך, לצד זה שאתה נער כל כך אהוב, יוצרים סביבך אנרגיה נהדרת ואווירה שכיף להיות בה. היכולת שלך להתחבר בקלות לאחרים ולהביא שמחה היא חוזקה נפלאה שמקדמת אותך ומעוררת הערכה רבה.
+בשנה הבאה אשמח אם תציב לעצמך יעד של נוכחות עקבית וסדירה בשיעורים, לצד גיוס כוחות ומעורבות פעילה בלמידה. הישגיך אינם משקפים את היכולות הגבוהות והרבות שלך, וברגע שתבחר להשקיע, להתאמץ ולהיות חלק בלתי נפרד מהשיעור, תראה שאתה מסוגל להרבה יותר.
+ברגע שתבחר להאמין בעצמך, תתמיד בעשייה ותנתב את האנרגיה הטובה ואת כוחותיך לעבודה עקבית בכיתה, תוכל להעצים את הצלחותיך ולהוכיח לעצמך כמה רחוק אתה יכול להגיע. אני בטוחה שתדע להוביל את עצמך קדימה בתובנה וביטחון.
+"הדרך הזאת היא שלך בלבד. אחרים יכולים ללכת איתך, אבל אף אחד לא יכול ללכת אותה במקומך".
+חופשת קיץ נעימה, בהצלחה בשנה הבאה.
+אוהבת, יקרה טל
+
+---
+דוגמה 2:
+רואי היקר,
+הנימוס והערכים המאפיינים אותך, יחד עם היכולת הנפלאה שלך לבטא את עצמך בשיחות אישיות, תורמים המון לאווירה הנעימה והמכבדת. היכולת שלך לנהל שיח פתוח וכנה בארבע עיניים היא חוזקה נפלאה שמקדמת אותך ומעוררת הערכה רבה.
+בשנה הבאה אשמח אם תציב לעצמך יעד של גיוס רצון פנימי מחודש, יחד עם שיתוף וביטוי פתוח יותר של החוויות הלימודיות והאישיות שאתה עובר. לפעמים הנטייה לשמור את הדברים בפנים פחות מקדמת, ומציאת המקום לשתף ולפתוח את הלב בפני הצוות תסייע לך מאוד. הישגיך אינם משקפים את היכולות הגבוהות והרבות שלך, וברגע שתבחר להשקיע ולהתמיד, תראה שאתה מסוגל להצליח הרבה יותר.
+ברגע שתבחר להאמין בעצמך, תתמיד בעשייה ותנתב את התבונה ואת כושר הביטוי שלך לעבודה עקבית ולפתיחות, תוכל להעצים את הצלחותיך ולהוכיח לעצמך כמה רחוק אתה יכול להגיע. אני בטוחה שתדע להוביל את עצמך קדימה בתובנה וביטחון.
+"הדרך הזאת היא שלך בלבד. אחרים יכולים ללכת איתך, אבל אף אחד לא יכול ללכת אותה במקומך".
+חופשת קיץ נעימה, בהצלחה בשנה הבאה.
+אוהבת, יקרה טל
+
+# קלט נדרש מהמשתמש (תבנית קבועה):
+- שם התלמיד/ה ומגדר:
+- נקודות גולמיות (חוזקות ואתגרים):
+- שם המורה לחתימה:
+- הציטוט המבוקש לסוף:
+- ברכת הסיום המבוקשת:`;
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function copyMainPrompt() {
+            navigator.clipboard.writeText(mainPromptText).then(() => {
+                showNotification('הפרומפט הראשי הועתק בהצלחה!');
+            }).catch(() => {
+                alert('שגיאה בהעתקה. אנא נסי שוב.');
+            });
+        }
+
+        function generateInput() {
+            const name = document.getElementById('studentName').value.trim();
+            const gender = document.getElementById('gender').value;
+            const notes = document.getElementById('rawNotes').value.trim();
+            const teacher = document.getElementById('teacherName').value.trim();
+            const greeting = document.getElementById('closingGreeting').value.trim();
+            let quote = document.getElementById('quoteText').value.trim();
+
+            if (!name || !notes) {
+                alert('אנא מלאי את שם התלמיד/ה ואת הנקודות הגולמיות.');
+                return;
+            }
+
+            if (!quote) {
+                quote = '(ללא ציטוט)';
+            }
+
+            const formattedOutput = `- שם התלמיד/ה ומגדר: ${name}, ${gender}\n` +
+                                    `- נקודות גולמיות (חוזקות ואתגרים): ${notes}\n` +
+                                    `- שם המורה לחתימה: ${teacher}\n` +
+                                    `- הציטוט המבוקש לסוף: ${quote}\n` +
+                                    `- ברכת הסיום המבוקשת: ${greeting}`;
+
+            const outputBox = document.getElementById('outputBox');
+            outputBox.innerText = formattedOutput;
+            outputBox.classList.remove('text-slate-500');
+            outputBox.classList.add('text-slate-800');
+
+            const copyBtn = document.getElementById('copyOutputBtn');
+            copyBtn.removeAttribute('disabled');
+            copyBtn.classList.remove('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
+            copyBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'text-white', 'cursor-pointer');
+        }
+
+        function copyOutput() {
+            const outputText = document.getElementById('outputBox').innerText;
+            navigator.clipboard.writeText(outputText).then(() => {
+                showNotification('נתוני התלמיד הועתקו בהצלחה!');
+            }).catch(() => {
+                alert('שגיאה בהעתקה. אנא נסי שוב.');
+            });
+        }
+
+        // טיפול ב-Enter בשדות טקסט
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('rawNotes').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    generateInput();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
