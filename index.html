@@ -32,6 +32,16 @@
                 opacity: 1;
             }
         }
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800">
@@ -189,7 +199,7 @@
             document.body.appendChild(notification);
             
             setTimeout(() => {
-                notification.style.animation = 'slideOut 0.3s ease-in';
+                notification.style.animation = 'slideOut 0.3s ease-in forwards';
                 setTimeout(() => notification.remove(), 300);
             }, 3000);
         }
